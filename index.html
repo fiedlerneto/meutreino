@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe333"><title>Meus Treinos</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f6f2;--c:#fff;--t:#1c1d1f;--l:#dcdcd4;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--c:#222427;--t:#f1f1ec;--l:#3a3d42}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px calc(110px + env(safe-area-inset-bottom))}
+button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px}
+nav{display:flex;gap:6px}nav button{flex:1}nav small{display:block}
+button[aria-pressed=true],#go{background:#ffe333;color:#1c1d1f}
+article{background:var(--c);border-radius:12px;margin:8px 0;padding:14px}
+article p{margin:4px 0 8px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--l);display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#tm{font-size:2rem;font-weight:700;min-width:3.2em;font-variant-numeric:tabular-nums}
+</style></head><body><main><h1>Meus Treinos</h1><nav id="n"></nav><p id="p"></p><div id="l"></div>
+<button id="z">Zerar este treino</button></main>
+<footer><span id="tm" role="timer">60s</span><button id="go">Iniciar</button><button id="rs">Reiniciar</button></footer>
+<script>
+const T={A:["Peito e tríceps",[
+["Supino reto vertical","press","4 x 8–12","Ombros para trás, apoiados no banco."],
+["Supino inclinado máquina","incl","3 x 8–12","Empurre na linha da parte alta do peito."],
+["Crucifixo","fly","3 x 10–15","Cotovelos levemente dobrados."],
+["Pull over com halteres","over","3 x 10–12","Desça só até onde o ombro não incomodar."],
+["Tríceps pulley com corda","rope","3 x 10–15","Cotovelos colados ao corpo."],
+["Tríceps testa com halteres","skull","3 x 10–12","Carga moderada, cotovelos fechados."],
+["Tríceps francês","french","2 x 10–12","Não arqueie a lombar."],
+["Abdominal supra curto","crunch","3 x 15–20","Solte o ar ao subir."]]],
+B:["Costas e bíceps",[
+["Puxada alta frente","pull","4 x 8–12","Puxe até a parte alta do peito."],
+["Puxada fechada triângulo","pull","3 x 10–12","Peito aberto, sem balançar."],
+["Remada fechada triângulo","row","3 x 8–12","Coluna reta, cotovelos junto ao corpo."],
+["Remada máquina aberta","row","3 x 10–12","Junte as escápulas no final."],
+["Rosca direta barra W","curl","3 x 8–12","Cotovelos parados."],
+["Rosca alternada com halter","curl","3 x 10–12","Gire a palma para cima ao subir."],
+["Rosca concentrada","conc","2 x 12–15","Desça com controle."],
+["Abdominal infra","legs","3 x 12–20","Lombar apoiada, sem impulso."]]],
+C:["Pernas e ombros",[
+["Leg press horizontal","leg","4 x 10–12","Não trave os joelhos."],
+["Cadeira extensora","ext","3 x 10–15","Segure 1 segundo no alto."],
+["Cadeira flexora","flex","3 x 10–15","Quadril firme no banco."],
+["Cadeira adutora","add","3 x 12–15","Feche as pernas e volte devagar."],
+["Cadeira abdutora","abd","3 x 12–15","Abra as pernas sem impulso."],
+["Panturrilha sentada","calf","4 x 15–20","Amplitude completa."],
+["Elevação frontal com anilha","frontal","2 x 10–12","Suba até a altura dos ombros."],
+["Elevação lateral","lat","3 x 12–15","Carga leve, sem balançar."],
+["Face pull","face","3 x 12–15","Puxe em direção ao rosto."],
+["Abdominal remador","crunch","3 x 12–20","Controle a descida."]]]};
+let cur="A",done={},id=0,end=0,left=60;try{done=JSON.parse(localStorage.getItem("t"))||{}}catch(e){}
+const $=i=>document.getElementById(i),save=()=>{try{localStorage.setItem("t",JSON.stringify(done))}catch(e){}};
+function render(){
+$("n").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}" aria-pressed="${k==cur}">Treino ${k}<small>${T[k][0]}</small></button>`).join("");
+$("l").innerHTML=T[cur][1].map(([n,,r,d],i)=>`<article><b>${n}</b><p>${r} repetições<br>${d}</p><button data-id="${cur+i}" aria-pressed="${!!done[cur+i]}">${done[cur+i]?"Feito":"Marcar como feito"}</button></article>`).join("");
+$("p").textContent=`${T[cur][1].filter((_,i)=>done[cur+i]).length} de ${T[cur][1].length} exercícios feitos`}
+const paint=()=>$("tm").textContent=left+"s";
+function stop(){clearInterval(id);id=0;$("go").textContent="Iniciar"}
+function tick(){left=Math.max(0,Math.ceil((end-Date.now())/1000));paint();if(!left){stop();$("go").textContent="De novo";navigator.vibrate&&navigator.vibrate([400,200,400])}}
+$("go").onclick=()=>{if(id){tick();stop();return}if(!left)left=60;paint();end=Date.now()+left*1000;id=setInterval(tick,250);$("go").textContent="Pausar"};
+$("rs").onclick=()=>{stop();left=60;paint()};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.k)cur=b.dataset.k;else if(b.dataset.id)done[b.dataset.id]=!done[b.dataset.id];
+else if(b.id=="z")Object.keys(done).forEach(i=>{if(i[0]==cur)delete done[i]});else return;save();render()});
+render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
