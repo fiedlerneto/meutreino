@@ -148,13 +148,6 @@ function getExercise(id) {
   return null;
 }
 
-function illustration(type, label = "") {
-  const availableTypes = Object.keys(ART_TYPES);
-  const safeType = availableTypes.includes(type) ? type : "press";
-  const alt = label || ART_TYPES[safeType] || "Demonstração de exercício";
-  return `<img src="./assets/exercises/${safeType}.png" alt="${escapeHTML(alt)}" loading="lazy">`;
-}
-
 function renderRoutineTabs() {
   $("routine-tabs").innerHTML = Object.entries(state.routines).map(([id, routine]) => `
     <button class="routine-tab" type="button" role="tab" data-routine="${escapeHTML(id)}" aria-selected="${id === currentRoutine}">
@@ -175,7 +168,6 @@ function renderWorkouts() {
   $("exercise-list").innerHTML = routine.exercises.length ? routine.exercises.map((item) => {
     const isDone = completed.has(item.id);
     return `<article class="exercise-card${isDone ? " is-done" : ""}">
-      <div class="exercise-art">${illustration(item.type, item.name)}</div>
       <div class="exercise-info">
         <h3>${escapeHTML(item.name)}</h3>
         <p class="exercise-meta">${Number(item.sets)} séries · ${escapeHTML(item.reps)} repetições</p>
@@ -282,7 +274,6 @@ function showDetails(item) {
   $("exercise-detail").innerHTML = `
     <p class="eyebrow">${escapeHTML(state.routines[item.routineId]?.name || "EXERCÍCIO")}</p>
     <h2>${escapeHTML(item.name)}</h2>
-    <div class="detail-art">${illustration(item.type, `Ilustração de ${item.name}`)}</div>
     <div class="detail-facts"><span>${Number(item.sets)} séries</span><span>${escapeHTML(item.reps)} repetições</span><span>${escapeHTML(ART_TYPES[item.type] || "Movimento")}</span></div>
     <h3>Como fazer</h3>
     <ol class="detail-steps">${steps.map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
