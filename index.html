@@ -1,65 +1,139 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffe333"><title>Meus Treinos</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
-<style>
-:root{--bg:#f6f6f2;--c:#fff;--t:#1c1d1f;--l:#dcdcd4;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#17181a;--c:#222427;--t:#f1f1ec;--l:#3a3d42}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:12px 12px calc(110px + env(safe-area-inset-bottom))}
-button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px}
-nav{display:flex;gap:6px}nav button{flex:1}nav small{display:block}
-button[aria-pressed=true],#go{background:#ffe333;color:#1c1d1f}
-article{background:var(--c);border-radius:12px;margin:8px 0;padding:14px}
-article p{margin:4px 0 8px}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--l);display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
-#tm{font-size:2rem;font-weight:700;min-width:3.2em;font-variant-numeric:tabular-nums}
-</style></head><body><main><h1>Meus Treinos</h1><nav id="n"></nav><p id="p"></p><div id="l"></div>
-<button id="z">Zerar este treino</button></main>
-<footer><span id="tm" role="timer">60s</span><button id="go">Iniciar</button><button id="rs">Reiniciar</button></footer>
-<script>
-const T={A:["Peito e tríceps",[
-["Supino reto vertical","press","4 x 8–12","Ombros para trás, apoiados no banco."],
-["Supino inclinado máquina","incl","3 x 8–12","Empurre na linha da parte alta do peito."],
-["Crucifixo","fly","3 x 10–15","Cotovelos levemente dobrados."],
-["Pull over com halteres","over","3 x 10–12","Desça só até onde o ombro não incomodar."],
-["Tríceps pulley com corda","rope","3 x 10–15","Cotovelos colados ao corpo."],
-["Tríceps testa com halteres","skull","3 x 10–12","Carga moderada, cotovelos fechados."],
-["Tríceps francês","french","2 x 10–12","Não arqueie a lombar."],
-["Abdominal supra curto","crunch","3 x 15–20","Solte o ar ao subir."]]],
-B:["Costas e bíceps",[
-["Puxada alta frente","pull","4 x 8–12","Puxe até a parte alta do peito."],
-["Puxada fechada triângulo","pull","3 x 10–12","Peito aberto, sem balançar."],
-["Remada fechada triângulo","row","3 x 8–12","Coluna reta, cotovelos junto ao corpo."],
-["Remada máquina aberta","row","3 x 10–12","Junte as escápulas no final."],
-["Rosca direta barra W","curl","3 x 8–12","Cotovelos parados."],
-["Rosca alternada com halter","curl","3 x 10–12","Gire a palma para cima ao subir."],
-["Rosca concentrada","conc","2 x 12–15","Desça com controle."],
-["Abdominal infra","legs","3 x 12–20","Lombar apoiada, sem impulso."]]],
-C:["Pernas e ombros",[
-["Leg press horizontal","leg","4 x 10–12","Não trave os joelhos."],
-["Cadeira extensora","ext","3 x 10–15","Segure 1 segundo no alto."],
-["Cadeira flexora","flex","3 x 10–15","Quadril firme no banco."],
-["Cadeira adutora","add","3 x 12–15","Feche as pernas e volte devagar."],
-["Cadeira abdutora","abd","3 x 12–15","Abra as pernas sem impulso."],
-["Panturrilha sentada","calf","4 x 15–20","Amplitude completa."],
-["Elevação frontal com anilha","frontal","2 x 10–12","Suba até a altura dos ombros."],
-["Elevação lateral","lat","3 x 12–15","Carga leve, sem balançar."],
-["Face pull","face","3 x 12–15","Puxe em direção ao rosto."],
-["Abdominal remador","crunch","3 x 12–20","Controle a descida."]]]};
-let cur="A",done={},id=0,end=0,left=60;try{done=JSON.parse(localStorage.getItem("t"))||{}}catch(e){}
-const $=i=>document.getElementById(i),save=()=>{try{localStorage.setItem("t",JSON.stringify(done))}catch(e){}};
-function render(){
-$("n").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}" aria-pressed="${k==cur}">Treino ${k}<small>${T[k][0]}</small></button>`).join("");
-$("l").innerHTML=T[cur][1].map(([n,,r,d],i)=>`<article><b>${n}</b><p>${r} repetições<br>${d}</p><button data-id="${cur+i}" aria-pressed="${!!done[cur+i]}">${done[cur+i]?"Feito":"Marcar como feito"}</button></article>`).join("");
-$("p").textContent=`${T[cur][1].filter((_,i)=>done[cur+i]).length} de ${T[cur][1].length} exercícios feitos`}
-const paint=()=>$("tm").textContent=left+"s";
-function stop(){clearInterval(id);id=0;$("go").textContent="Iniciar"}
-function tick(){left=Math.max(0,Math.ceil((end-Date.now())/1000));paint();if(!left){stop();$("go").textContent="De novo";navigator.vibrate&&navigator.vibrate([400,200,400])}}
-$("go").onclick=()=>{if(id){tick();stop();return}if(!left)left=60;paint();end=Date.now()+left*1000;id=setInterval(tick,250);$("go").textContent="Pausar"};
-$("rs").onclick=()=>{stop();left=60;paint()};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-if(b.dataset.k)cur=b.dataset.k;else if(b.dataset.id)done[b.dataset.id]=!done[b.dataset.id];
-else if(b.id=="z")Object.keys(done).forEach(i=>{if(i[0]==cur)delete done[i]});else return;save();render()});
-render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
-</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5c842">
+    <meta name="description" content="Organize seus treinos, registre cargas e acompanhe seu progresso.">
+    <title>Meus Treinos</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Meus Treinos, início">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>meus<span class="brand-light">treinos</span></span>
+      </a>
+      <span class="local-badge"><span aria-hidden="true"></span> Seus dados ficam neste aparelho</span>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <p class="eyebrow" id="today-label"></p>
+        <h1 id="page-title">Um passo de cada vez.</h1>
+        <p id="page-subtitle">Seu treino, no seu ritmo.</p>
+      </section>
+
+      <nav class="main-tabs" aria-label="Navegação principal">
+        <button class="main-tab is-active" type="button" data-screen="workouts" aria-current="page">Treinos</button>
+        <button class="main-tab" type="button" data-screen="progress">Meu progresso</button>
+      </nav>
+
+      <section id="workouts-screen">
+        <div class="routine-tabs" id="routine-tabs" role="tablist" aria-label="Escolha seu treino"></div>
+        <section class="routine-overview" aria-label="Resumo do treino">
+          <div>
+            <p class="eyebrow" id="routine-kicker"></p>
+            <h2 id="routine-title"></h2>
+          </div>
+          <div class="routine-count"><strong id="routine-count">0/0</strong><span>exercícios</span></div>
+        </section>
+        <div class="progress-track" aria-hidden="true"><span id="routine-progress"></span></div>
+        <div class="section-heading">
+          <div><h2>Seu treino</h2><p>Toque em um exercício para ver a execução.</p></div>
+          <button class="button button-small button-outline" id="new-exercise" type="button">+ Exercício</button>
+        </div>
+        <div id="exercise-list" class="exercise-list"></div>
+        <div class="finish-row">
+          <button id="finish-workout" class="button button-dark" type="button">Finalizar treino</button>
+          <button id="reset-workout" class="button button-quiet" type="button">Desmarcar todos</button>
+        </div>
+      </section>
+
+      <section id="progress-screen" hidden>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon" aria-hidden="true">↗</span><strong id="sessions-count">0</strong><span>treinos concluídos</span></article>
+          <article class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><strong id="records-count">0</strong><span>registros de carga</span></article>
+        </div>
+        <section class="panel chart-panel">
+          <div class="section-heading">
+            <div><h2>Evolução de carga</h2><p>Compare seus registros ao longo do tempo.</p></div>
+          </div>
+          <label class="field-label" for="chart-exercise">Exercício</label>
+          <select id="chart-exercise"></select>
+          <div id="chart-wrap" class="chart-wrap"></div>
+        </section>
+        <section class="panel history-panel">
+          <div class="section-heading"><div><h2>Treinos recentes</h2><p>Seu histórico salvo neste aparelho.</p></div></div>
+          <div id="history-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="timer-dock" aria-label="Cronômetro de descanso">
+      <div class="timer-copy"><span class="eyebrow">Descanso</span><span id="timer" role="timer" aria-live="off">01:00</span></div>
+      <button id="timer-start" class="button button-yellow" type="button">Iniciar</button>
+      <button id="timer-reset" class="timer-reset" type="button" aria-label="Reiniciar descanso">↺</button>
+    </footer>
+
+    <dialog id="detail-dialog" class="app-dialog">
+      <div class="dialog-card">
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+        <div id="exercise-detail"></div>
+      </div>
+    </dialog>
+
+    <dialog id="editor-dialog" class="app-dialog">
+      <div class="dialog-card">
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+        <p class="eyebrow">PERSONALIZE SEU TREINO</p>
+        <h2 id="editor-title">Novo exercício</h2>
+        <form id="editor-form">
+          <input id="edit-id" type="hidden">
+          <label class="field-label" for="edit-name">Nome do exercício</label>
+          <input id="edit-name" name="name" maxlength="70" required placeholder="Ex.: Agachamento goblet">
+          <div class="field-row">
+            <div><label class="field-label" for="edit-sets">Séries</label><input id="edit-sets" name="sets" type="number" min="1" max="20" value="3" required></div>
+            <div><label class="field-label" for="edit-reps">Repetições</label><input id="edit-reps" name="reps" maxlength="20" value="8–12" required></div>
+          </div>
+          <label class="field-label" for="edit-type">Ilustração do movimento</label>
+          <select id="edit-type" name="type"></select>
+          <label class="field-label" for="edit-tip">Dica de execução</label>
+          <textarea id="edit-tip" name="tip" maxlength="240" rows="3" placeholder="O que devo lembrar durante o exercício?"></textarea>
+          <div class="dialog-actions">
+            <button class="button button-outline" type="button" data-close>Cancelar</button>
+            <button class="button button-dark" type="submit">Salvar exercício</button>
+          </div>
+          <button id="delete-exercise" class="delete-link" type="button" hidden>Excluir exercício</button>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="log-dialog" class="app-dialog">
+      <div class="dialog-card">
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+        <p class="eyebrow">REGISTRO DE TREINO</p>
+        <h2 id="log-title">Como foi sua série?</h2>
+        <form id="log-form">
+          <input id="log-id" type="hidden">
+          <div class="field-row">
+            <div><label class="field-label" for="log-sets">Séries feitas</label><input id="log-sets" name="sets" type="number" min="1" max="30" value="3" required></div>
+            <div><label class="field-label" for="log-reps">Reps por série</label><input id="log-reps" name="reps" type="number" min="1" max="100" value="10" required></div>
+          </div>
+          <label class="field-label" for="log-weight">Carga por série (kg)</label>
+          <input id="log-weight" name="weight" type="number" min="0" max="1000" step="0.5" placeholder="Opcional">
+          <p class="field-hint">Use 0 ou deixe em branco para exercícios sem carga externa.</p>
+          <div class="dialog-actions">
+            <button class="button button-outline" type="button" data-close>Cancelar</button>
+            <button class="button button-dark" type="submit">Salvar registro</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
