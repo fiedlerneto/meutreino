@@ -149,33 +149,10 @@ function getExercise(id) {
 }
 
 function illustration(type, label = "") {
-  const markerId = `arrow-${makeId()}`;
-  const action = {
-    press: `<path d="M75 143h155M105 126l27-19 30 1 21 21M136 108l-14-28m40 29 15-28" class="person"/><circle cx="102" cy="111" r="10" class="skin"/><path d="M115 73h42m-35-9v18m27-18v18M127 96l-8-17m41 17 10-17" class="gear"/><path d="M123 54v-9m35 9v-9" class="arrow"/>`,
-    fly: `<path d="M75 143h155M105 126l27-19 30 1 21 21M136 108l-18-23m48 24 19-24" class="person"/><circle cx="102" cy="111" r="10" class="skin"/><path d="M109 76l10 9m47 0 10-9M111 72l-7-8m79 8 7-8" class="gear"/><path d="M95 57q30-26 57-4m-5-8 7 9-11 2" class="arrow"/>`,
-    pullover: `<path d="M70 145h160M109 127l25-18 29 2 19 18M137 109l-4-26m30 28 14-25" class="person"/><circle cx="104" cy="112" r="10" class="skin"/><path d="M105 78q22-30 52-28m-8-7 9 7-9 7" class="gear"/><path d="M135 83q-5-20 15-30" class="arrow"/>`,
-    triceps: `<path d="M121 144l2-51m2 12 23-22m-23 23-19 21m17-35 22 15m-18 56 1-19m-1 19 25 0" class="person"/><circle cx="124" cy="81" r="10" class="skin"/><path d="M144 82v29m-8 0h16m-8 0v9m-15-23 1 19" class="gear"/><path d="M160 112v24m-5-6 5 7 5-7" class="arrow"/>`,
-    extension: `<path d="M122 143v-48m0 12 20-20m-20 20-20 19m19-34 25 16m-23 35 1-18m-1 18 26 0" class="person"/><circle cx="123" cy="81" r="10" class="skin"/><path d="M139 87l9-15m-9 15 13 9" class="gear"/><path d="M151 62l-8 12" class="arrow"/>`,
-    pulldown: `<path d="M86 56h124m-10 0v43m-108-43v43m-15 0h140m-117 0v42m79-42v42m-87 0h94" class="gear"/><path d="M127 112v-14m0 14-16 20m16-20 16 20m-16-18-22-20m22 20 23-20" class="person"/><circle cx="127" cy="89" r="9" class="skin"/><path d="M110 65h35m-17-10v10" class="gear"/><path d="M127 69v14m-5-5 5 6 5-6" class="arrow"/>`,
-    row: `<path d="M82 135h147M104 135v-23h50v23m-40-23 17-11 21 10m-21-9 28-14" class="gear"/><path d="M126 95l-13 18m13-18 15 18m-15-18-21-10m21 10 21 13" class="person"/><circle cx="126" cy="84" r="9" class="skin"/><path d="M165 87h-24m8-5-9 5 9 5" class="arrow"/>`,
-    curl: `<path d="M124 143l2-49m0 14-20 18m20-18 20 2m-21 33-1-18m1 18 22 0" class="person"/><circle cx="126" cy="82" r="10" class="skin"/><path d="M106 126l-3-14m-5 0h16m-12-5v7m18-6q16-14 3-24" class="gear"/><path d="M148 118q14-16 2-31" class="arrow"/>`,
-    legpress: `<path d="M78 144h144m-106-1v-42h49v42m-36-42-10-25m42 25 23-37m-13-8h45m-26 0 21 67" class="gear"/><path d="M131 96l25 13m-25-13-17-12m17 12-10 20m35-7 23-16" class="person"/><circle cx="128" cy="82" r="9" class="skin"/><path d="M163 116l16-12m-5 0 6-1-1 6" class="arrow"/>`,
-    knee: `<path d="M85 137h147m-117 0v-43h67v43m-49-43-4-22m44 22 12-22" class="gear"/><path d="M128 91l-6 22 26 8m-26-8-16 18m42-10 15 16" class="person"/><circle cx="129" cy="78" r="9" class="skin"/><path d="M151 119q22 0 24-19m-5 5 6-6 1 8" class="arrow"/>`,
-    thigh: `<path d="M81 139h154m-116 0v-39h77v39m-61-39-5-22m43 22 6-22m-49 61h53" class="gear"/><path d="M126 100v23m0-16-20 13m20-13 20 13m-20 3-13 16m13-16 14 16" class="person"/><circle cx="126" cy="87" r="9" class="skin"/><path d="M105 119l-9-5m13 1-13 4m49 0 9-5m-13 1 13 4" class="arrow"/>`,
-    calf: `<path d="M103 145h83m-50 0 2-45 19-18m-19 18 19 8 13 29" class="person"/><circle cx="142" cy="67" r="10" class="skin"/><path d="M131 100h26m-27 4 25 7m31 34v-25m-6 7 6-8 6 8" class="gear"/><path d="M153 115l-2-12" class="arrow"/>`,
-    raise: `<path d="M127 143v-53m0 15-27-12m27 12 28-12m-28 50-16 0m16 0 17 0" class="person"/><circle cx="127" cy="77" r="10" class="skin"/><path d="M100 93l-7-9m62 9 7-9m-75 0h12m63 0h12" class="gear"/><path d="M86 111q1-19 10-25m63 0q10 6 11 25m-68-2-5-7m8 7-8-2m73 2 5-7m-8 7 8-2" class="arrow"/>`,
-    facepull: `<path d="M81 58h148m-17 0v44m-117-44v44m-12 0h141m-105 0v39m77-39v39" class="gear"/><path d="M128 108v-19m0 19-19 20m19-20 19 20m-19-19-21-15m21 15 23-15" class="person"/><circle cx="128" cy="78" r="9" class="skin"/><path d="M108 74h38m-19-16v16" class="gear"/><path d="M152 76q-8 5-13 3m5-5-6 5 7 2" class="arrow"/>`,
-    core: `<path d="M76 143h154m-115-4 17-26 28 1 19 23m-43-25-14-19m14 19 20-18m-39 49-13 1m55-1 16 1" class="person"/><circle cx="111" cy="89" r="9" class="skin"/><path d="M115 93q29-32 48-13m-8-2 9 1-3 8" class="arrow"/>`
-  };
-  const drawing = action[type] || action.press;
-  return `<svg viewBox="0 0 300 180" role="img" aria-label="${escapeHTML(label || ART_TYPES[type] || "Demonstração de exercício")}">
-    <defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0v6l7-3z" fill="#c6931f"/></marker></defs>
-    <rect width="300" height="180" rx="18" fill="#f2f0e7"/>
-    <g fill="none" stroke="#647365" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>
-    <g fill="#e7b08b" stroke="none"><circle cx="0" cy="0" r="0"/></g>
-    <style>.person{stroke:#3e5846}.skin{fill:#e5ad87}.gear{stroke:#a8a99d;stroke-width:5}.arrow{stroke:#c6931f;stroke-width:3;stroke-dasharray:5 4;marker-end:url(#${markerId})}</style>
-    <text x="150" y="167" text-anchor="middle" fill="#71756b" font-size="10" font-family="system-ui,sans-serif">${escapeHTML(ART_TYPES[type] || "Movimento")}</text>
-  </svg>`;
+  const availableTypes = Object.keys(ART_TYPES);
+  const safeType = availableTypes.includes(type) ? type : "press";
+  const alt = label || ART_TYPES[safeType] || "Demonstração de exercício";
+  return `<img src="./assets/exercises/${safeType}.png" alt="${escapeHTML(alt)}" loading="lazy">`;
 }
 
 function renderRoutineTabs() {

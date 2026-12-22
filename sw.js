@@ -1,4 +1,4 @@
-const CACHE = "meus-treinos-v2";
+const CACHE = "meus-treinos-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,22 @@ const APP_SHELL = [
   "./app.js",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./assets/exercises/press.png",
+  "./assets/exercises/fly.png",
+  "./assets/exercises/pullover.png",
+  "./assets/exercises/triceps.png",
+  "./assets/exercises/extension.png",
+  "./assets/exercises/pulldown.png",
+  "./assets/exercises/row.png",
+  "./assets/exercises/curl.png",
+  "./assets/exercises/legpress.png",
+  "./assets/exercises/knee.png",
+  "./assets/exercises/thigh.png",
+  "./assets/exercises/calf.png",
+  "./assets/exercises/raise.png",
+  "./assets/exercises/facepull.png",
+  "./assets/exercises/core.png"
 ];
 
 self.addEventListener("install", (event) => {
